@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121218" />
+  <title>Bizim Oyun Kutusu</title>
+  <style>
+    :root {
+      --bg: #121218;
+      --card: #1d1d26;
+      --card-2: #262633;
+      --text: #f5f5f7;
+      --muted: #9e9eb0;
+      --accent: #ff6b4a;
+      --accent-2: #3dd68c;
+      --danger: #ff4757;
+      --warning: #ffb020;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1f1f2e 0%, var(--bg) 60%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .player-box {
+      background: var(--card-2);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .player-box.active-turn {
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .player-name {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-score {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .menu-btn {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.98);
+      background: var(--card-2);
+    }
+
+    .menu-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .menu-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .menu-emoji {
+      font-size: 2rem;
+    }
+
+    .names-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .prompt-box {
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      background: var(--card-2);
+      border-radius: 18px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .prompt-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warning);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .timer-ring {
+      text-align: center;
+      font-size: 3.4rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+      color: var(--text);
+    }
+
+    .timer-ring.danger {
+      color: var(--danger);
+      animation: pulse 0.45s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); }
+    .btn-success { background: var(--accent-2); color: #0b1f15; }
+    .btn-danger { background: var(--danger); }
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    .boom-box {
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid rgba(255, 71, 87, 0.45);
+      color: #ffd1d6;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 700;
+      display: none;
+    }
+
+    .boom-box.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🎮 Bizim Oyun Kutusu</div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Ses</button>
+        <button class="icon-btn" id="homeBtn" style="display:none;" onclick="goHome()">← Menü</button>
+      </div>
+    </div>
+
+    <!-- SKOR TABLOSU -->
+    <div class="score-grid">
+      <div class="player-box" id="p0Box">
+        <div class="player-name" id="p0Label">Oyuncu 1</div>
+        <div class="player-score" id="p0Score">0</div>
+      </div>
+      <div class="player-box" id="p1Box">
+        <div class="player-name" id="p1Label">Oyuncu 2</div>
+        <div class="player-score" id="p1Score">0</div>
+      </div>
+    </div>
+
+    <!-- ANA MENÜ -->
+    <section class="screen active" id="homeScreen">
+      <div class="card">
+        <span class="label">Oyuncu İsimleri</span>
+        <div class="names-row">
+          <input type="text" id="p0Input" value="Oyuncu 1" maxlength="16" oninput="saveNames()" />
+          <input type="text" id="p1Input" value="Oyuncu 2" maxlength="16" oninput="saveNames()" />
+        </div>
+      </div>
+
+      <button class="menu-btn" onclick="openGame('potato')">
+        <div>
+          <div class="menu-title">Sıcak Patates</div>
+          <div class="menu-sub">Kategoriye uygun kelime söyle ve telefonu hemen devret. Süre gizlidir, bomba elinde patlayan kaybeder!</div>
+        </div>
+        <div class="menu-emoji">💣</div>
+      </button>
+
+      <button class="menu-btn" onclick="openGame('fiveSec')">
+        <div>
+          <div class="menu-title">5 Saniye Kuralı</div>
+          <div class="menu-sub">5 saniye içinde 3 örnek say! Tek nefes, sıfır tereddüt. Doğru sayarsan +1 puan.</div>
+        </div>
+        <div class="menu-emoji">⏱️</div>
+      </button>
+
+      <button class="btn btn-ghost" onclick="resetScores()" style="margin-top:4px;">Skorları Sıfırla</button>
+    </section>
+
+    <!-- SICAK PATATES -->
+    <section class="screen" id="potatoScreen">
+      <div class="card">
+        <div class="prompt-box">
+          <div class="prompt-tag">Sıcak Patates Kategorisi</div>
+          <div id="potatoPrompt">Hazırsanız başlatın!</div>
+        </div>
+
+        <div class="status-note" id="potatoStatus" style="margin-top:12px;">
+          Süre gizli (10–24 saniye arası rastgele).
+        </div>
+
+        <div class="boom-box" id="potatoBoom" style="margin-top:12px;"></div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+          <button class="btn btn-primary" id="potatoStartBtn" onclick="startPotatoRound()">Turu Başlat</button>
+          <button class="btn btn-success" id="potatoPassBtn" style="display:none;" onclick="passPotato()">Söyledim, Devret! →</button>
+          <div class="btn-row" id="potatoResultRow" style="display:none;">
+            <button class="btn btn-danger" onclick="potatoExplodedScore(0)" id="potatoLoser0"></button>
+            <button class="btn btn-danger" onclick="potatoExplodedScore(1)" id="potatoLoser1"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 SANİYE KURALI -->
+    <section class="screen" id="fiveSecScreen">
+      <div class="card">
+        <div class="status-note" id="fiveTurnLabel" style="font-weight:700; color:var(--warning); margin-bottom:8px;"></div>
+        <div class="prompt-box">
+          <div class="prompt-tag">5 Saniyede 3 Tane Say</div>
+          <div id="fivePrompt">Yeni kart çekmek için başlat!</div>
+        </div>
+
+        <div class="timer-ring" id="fiveTimer">5.0</div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+          <button class="btn btn-primary" id="fiveStartBtn" onclick="startFiveSec()">Başlat (5 sn)</button>
+          <div class="btn-row" id="fiveJudgeRow" style="display:none;">
+            <button class="btn btn-success" onclick="judgeFiveSec(true)">✅ Bildi (+1)</button>
+            <button class="btn btn-danger" onclick="judgeFiveSec(false)">❌ Bilemedi</button>
+          </div>
+          <button class="btn btn-ghost" onclick="nextFiveCard()">Kartı Değiştir</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- VERİLER ---
+    const POTATO_PROMPTS = [
+      "Mutfakta bulunan eşyalar",
+      "Kahvaltıda yenen şeyler",
+      "Kırmızı renkli yiyecekler",
+      "Tatile giderken bavula konanlar",
+      "Türkiye'den şehirler",
+      "Evde sürekli kaybolan şeyler",
+      "Pizza malzemeleri",
+      "Çocukken izlenen çizgi filmler",
+      "Banyoda bulunan eşyalar",
+      "Süpermarkette kasa önündeki ürünler",
+      "İçine peynir yakışan yemekler",
+      "Sıcak içecekler",
+      "Kışın giyilen şeyler",
+      "Çantadan çıkabilecek eşyalar",
+      "Komşudan istenen şeyler",
+      "Düğünde çalınan şarkılar / ritimler",
+      "Okulda kullanılan araç gereçler",
+      "Arabanın içindeki eşyalar",
+      "Film izlerken yenen atıştırmalıklar",
+      "Hayvan sesleri / hayvan isimleri",
+      "Ünlü tatlılar",
+      "Gece uykuyu kaçıran şeyler",
+      "Ev temizliğinde kullanılan malzemeler",
+      "Plajda görülen şeyler",
+      "İki harfli veya üç harfli kelimeler",
+      "Buzdolabından hiç eksik olmayanlar",
+      "Yatmadan önce yapılan alışkanlıklar",
+      "Çay/kahve yanında iyi gidenler",
+      "Korkulan şeyler",
+      "Sokakta sık görülen markalar"
+    ];
+
+    const FIVE_SEC_PROMPTS = [
+      "Buzdolabında hep olan 3 şey",
+      "İlk buluşmada yapılmaması gereken 3 şey",
+      "Yataktan çıkmadan önce yaptığın 3 şey",
+      "Evde en sevdiğin 3 köşe veya eşya",
+      "Mutfakta en sık kullandığın 3 baharat",
+      "Sabahları uyanmayı zorlaştıran 3 şey",
+      "Tatile giderken kesin unutulan 3 şey",
+      "Film seçerken vazgeçemediğin 3 tür",
+      "Süper kahraman olsan isteyeceğin 3 güç",
+      "Eşini tek kelimeyle anlatan 3 sıfat",
+      "Çocukluğundan aklında kalan 3 oyun",
+      "Yağmurlu günde yapılacak 3 güzel şey",
+      "Sinir bozan 3 küçük ev içi olay",
+      "Çok iyi yaptığın 3 yemek veya içecek",
+      "Telefonunda en çok açtığın 3 uygulama",
+      "Pazar günü yapılacak 3 tembellik",
+      "Alışverişte gereksiz alınan 3 şey",
+      "Romantik bir akşam için 3 olmazsa olmaz",
+      "Çantandan çıkacak 3 alakasız şey",
+      "Diyet bozduran 3 yemek",
+      "Hayvan olsan olacağın 3 seçenek",
+      "Sabah kahvaltısının en iyi 3 eşlikçisi",
+      "Gece yarısı canın çeken 3 atıştırmalık",
+      "Evin en hızlı dağılan 3 yeri",
+      "Çok güldüğümüz 3 anı / konu",
+      "Asla yemeyeceğin 3 şey",
+      "Üşenmeden yapabileceğin 3 ev işi",
+      "Trafikte insanı çıldırtan 3 hareket",
+      "Kış akşamlarının 3 vazgeçilmezi",
+      "Hayalindeki tatilde olacak 3 şey"
+    ];
+
+    // --- DURUM ---
+    let state = {
+      names: ["Oyuncu 1", "Oyuncu 2"],
+      scores: [0, 0],
+      soundOn: true,
+      turn: 0
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("bizimOyunState"));
+      if (saved && Array.isArray(saved.names) && Array.isArray(saved.scores)) {
+        state.names = saved.names;
+        state.scores = saved.scores;
+        if (typeof saved.soundOn === "boolean") state.soundOn = saved.soundOn;
+      }
+    } catch (e) {}
+
+    let potatoDeck = [];
+    let fiveDeck = [];
+    let potatoTimer = null;
+    let tickTimer = null;
+    let fiveInterval = null;
+    let audioCtx = null;
+
+    // --- SES (WEB AUDIO API) ---
+    function playBeep(freq = 600, duration = 0.08, type = "sine", vol = 0.12) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playBoom() {
+      if (navigator.vibrate) navigator.vibrate([220, 80, 320]);
+      playBeep(120, 0.45, "sawtooth", 0.22);
+      setTimeout(() => playBeep(85, 0.4, "square", 0.16), 90);
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      persist();
+      renderUI();
+    }
+
+    // --- YARDIMCI ---
+    function persist() {
+      localStorage.setItem("bizimOyunState", JSON.stringify({
+        names: state.names,
+        scores: state.scores,
+        soundOn: state.soundOn
+      }));
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawCard(type) {
+      if (type === "potato") {
+        if (potatoDeck.length === 0) potatoDeck = shuffle(POTATO_PROMPTS);
+        return potatoDeck.pop();
+      } else {
+        if (fiveDeck.length === 0) fiveDeck = shuffle(FIVE_SEC_PROMPTS);
+        return fiveDeck.pop();
+      }
+    }
+
+    function saveNames() {
+      state.names[0] = document.getElementById("p0Input").value.trim() || "Oyuncu 1";
+      state.names[1] = document.getElementById("p1Input").value.trim() || "Oyuncu 2";
+      persist();
+      renderUI();
+    }
+
+    function resetScores() {
+      state.scores = [0, 0];
+      persist();
+      renderUI();
+    }
+
+    function renderUI() {
+      document.getElementById("p0Label").textContent = state.names[0];
+      document.getElementById("p1Label").textContent = state.names[1];
+      document.getElementById("p0Score").textContent = state.scores[0];
+      document.getElementById("p1Score").textContent = state.scores[1];
+      document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊 Ses" : "🔇 Sessiz";
+
+      document.getElementById("p0Box").classList.toggle("active-turn", state.turn === 0);
+      document.getElementById("p1Box").classList.toggle("active-turn", state.turn === 1);
+      document.getElementById("fiveTurnLabel").textContent = "Sıra: " + state.names[state.turn];
+      document.getElementById("potatoLoser0").textContent = state.names[0] + " Patladı";
+      document.getElementById("potatoLoser1").textContent = state.names[1] + " Patladı";
+    }
+
+    function stopAllTimers() {
+      clearTimeout(potatoTimer);
+      clearInterval(tickTimer);
+      clearInterval(fiveInterval);
+      potatoTimer = null;
+      tickTimer = null;
+      fiveInterval = null;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("homeBtn").style.display = id === "homeScreen" ? "none" : "inline-block";
+    }
+
+    function goHome() {
+      stopAllTimers();
+      showScreen("homeScreen");
+      renderUI();
+    }
+
+    function openGame(game) {
+      stopAllTimers();
+      renderUI();
+      if (game === "potato") {
+        showScreen("potatoScreen");
+        document.getElementById("potatoBoom").classList.remove("show");
+        document.getElementById("potatoStartBtn").style.display = "block";
+        document.getElementById("potatoPassBtn").style.display = "none";
+        document.getElementById("potatoResultRow").style.display = "none";
+        document.getElementById("potatoPrompt").textContent = "Hazırsanız başlatın!";
+        document.getElementById("potatoStatus").textContent = "Süre gizli (10–24 saniye arası rastgele).";
+      } else {
+        showScreen("fiveSecScreen");
+        nextFiveCard();
+      }
+    }
+
+    // --- SICAK PATATES ---
+    function startPotatoRound() {
+      stopAllTimers();
+      const prompt = drawCard("potato");
+      document.getElementById("potatoPrompt").textContent = prompt;
+      document.getElementById("potatoBoom").classList.remove("show");
+      document.getElementById("potatoResultRow").style.display = "none";
+      document.getElementById("potatoStartBtn").style.display = "none";
+      document.getElementById("potatoPassBtn").style.display = "block";
+      document.getElementById("potatoStatus").textContent = "Sıra: " + state.names[state.turn] + " — hemen söyle ve devret!";
+
+      const durationMs = (10 + Math.floor(Math.random() * 15)) * 1000;
+      const startTime = Date.now();
+
+      playBeep(520, 0.08, "triangle", 0.14);
+
+      tickTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const ratio = elapsed / durationMs;
+        if (ratio > 0.72) {
+          playBeep(760, 0.05, "square", 0.1);
+        } else {
+          playBeep(440, 0.05, "sine", 0.06);
+        }
+      }, 950);
+
+      potatoTimer = setTimeout(() => {
+        clearInterval(tickTimer);
+        playBoom();
+        document.getElementById("potatoPassBtn").style.display = "none";
+        const boom = document.getElementById("potatoBoom");
+        boom.textContent = "💥 BOOM! Bomba kimin elinde patladı? Seçin, diğer kişi +1 puan alsın.";
+        boom.classList.add("show");
+        document.getElementById("potatoStatus").textContent = "Tur bitti.";
+        document.getElementById("potatoResultRow").style.display = "grid";
+      }, durationMs);
+    }
+
+    function passPotato() {
+      state.turn = state.turn === 0 ? 1 : 0;
+      playBeep(660, 0.06, "triangle", 0.12);
+      if (navigator.vibrate) navigator.vibrate(35);
+      document.getElementById("potatoStatus").textContent = "Sıra: " + state.names[state.turn] + " — hemen söyle ve devret!";
+      renderUI();
+    }
+
+    function potatoExplodedScore(loserIdx) {
+      const winnerIdx = loserIdx === 0 ? 1 : 0;
+      state.scores[winnerIdx] += 1;
+      state.turn = loserIdx;
+      persist();
+      renderUI();
+      document.getElementById("potatoResultRow").style.display = "none";
+      document.getElementById("potatoBoom").classList.remove("show");
+      document.getElementById("potatoStartBtn").style.display = "block";
+      document.getElementById("potatoStartBtn").textContent = "Yeni Tur Başlat";
+      document.getElementById("potatoStatus").textContent = state.names[winnerIdx] + " +1 puan aldı!";
+    }
+
+    // --- 5 SANİYE KURALI ---
+    function nextFiveCard() {
+      stopAllTimers();
+      document.getElementById("fivePrompt").textContent = drawCard("five");
+      const timerEl = document.getElementById("fiveTimer");
+      timerEl.textContent = "5.0";
+      timerEl.classList.remove("danger");
+      document.getElementById("fiveStartBtn").style.display = "block";
+      document.getElementById("fiveJudgeRow").style.display = "none";
+    }
+
+    function startFiveSec() {
+      stopAllTimers();
+      let remaining = 50; // 5.0 sn (100ms adımlar)
+      const timerEl = document.getElementById("fiveTimer");
+      timerEl.classList.remove("danger");
+      document.getElementById("fiveStartBtn").style.display = "none";
+      document.getElementById("fiveJudgeRow").style.display = "none";
+      playBeep(580, 0.08, "triangle", 0.14);
+
+      fiveInterval = setInterval(() => {
+        remaining -= 1;
+        timerEl.textContent = (remaining / 10).toFixed(1);
+
+        if (remaining <= 20 && remaining > 0) {
+          timerEl.classList.add("danger");
+          if (remaining % 10 === 0) playBeep(820, 0.06, "square", 0.12);
+        } else if (remaining > 20 && remaining % 10 === 0) {
+          playBeep(480, 0.05, "sine", 0.08);
+        }
+
+        if (remaining <= 0) {
+          clearInterval(fiveInterval);
+          timerEl.textContent = "0.0";
+          playBoom();
+          document.getElementById("fiveJudgeRow").style.display = "grid";
+        }
+      }, 100);
+    }
+
+    function judgeFiveSec(won) {
+      if (won) {
+        state.scores[state.turn] += 1;
+        playBeep(740, 0.12, "triangle", 0.15);
+      }
+      state.turn = state.turn === 0 ? 1 : 0;
+      persist();
+      renderUI();
+      nextFiveCard();
+    }
+
+    // Başlangıç
+    document.getElementById("p0Input").value = state.names[0];
+    document.getElementById("p1Input").value = state.names[1];
+    renderUI();
+  </script>
+</body>
+</html>
